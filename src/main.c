@@ -4,11 +4,6 @@
  * ESP-IDF PARA VISUAL STUDIO CODE
  * ================================================================
  *
- * No usa Arduino:
- *   - No usa Arduino.h
- *   - No usa setup()
- *   - No usa loop()
- *
  * Conexiones:
  *
  * Potenciometro de referencia:
@@ -132,8 +127,8 @@
  * KI = 0 y KD = 0.
  */
 #define KP_INICIAL                 2.0f
-#define KI_INICIAL                 150.0f
-#define KD_INICIAL                 500.0f
+#define KI_INICIAL                 0.0f
+#define KD_INICIAL                 0.0f
 
 #define LIMITE_INTEGRAL            100.0f
 #define ZONA_MUERTA_GRADOS         0.10f
@@ -146,7 +141,7 @@
  * Periodo aproximado original: 6000 us
  * Frecuencia: 1 / 0.006 = 166.67 Hz
  */
-#define FRECUENCIA_PWM_HZ          167
+#define FRECUENCIA_PWM_HZ          50
 
 #define MODO_LEDC                  LEDC_LOW_SPEED_MODE
 #define TIMER_LEDC                 LEDC_TIMER_0
@@ -158,8 +153,8 @@
 #define DUTY_MAXIMO                65535UL
 
 #define PULSO_MINIMO_US            1000
-#define PULSO_BASE_US              1200
-#define PULSO_MAXIMO_US            1400
+#define PULSO_BASE_US              1250
+#define PULSO_MAXIMO_US            1500
 
 /*
  * 0: solamente arma los ESC con 1000 us durante 3 segundos.
@@ -625,7 +620,7 @@ static void inicializar_esc(void)
 
     ESP_LOGI(
         TAG,
-        "Armando ESC con 1000 us durante 3 segundos"
+        "Armando ESC con 1000 us durante 5 segundos"
     );
 
     escribir_motores(
@@ -633,7 +628,19 @@ static void inicializar_esc(void)
         PULSO_MINIMO_US
     );
 
-    vTaskDelay(pdMS_TO_TICKS(3000));
+    vTaskDelay(pdMS_TO_TICKS(5000));
+
+    ESP_LOGI(
+        TAG,
+        "Arranque suave: 1250 us durante 1 segundo"
+    );
+
+    escribir_motores(
+        PULSO_BASE_US,
+        PULSO_BASE_US
+    );
+
+    vTaskDelay(pdMS_TO_TICKS(1000));
 
 #endif
 }
